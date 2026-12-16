@@ -2,7 +2,7 @@ from datetime import datetime
 import functools
 import json
 import logging
-from datetime import datetime
+from datetime import date, datetime, timedelta
 import base64
 import os
 
@@ -70,6 +70,12 @@ def fetch_html(url, encoding="utf-8"):
     if response:
         return BeautifulSoup(response.text, features="lxml")
     return None
+
+
+def current_week_days():
+    """Mon-Fri dates of the current week, for restaurants without a daily menu."""
+    monday = date.today() - timedelta(days=date.today().weekday())
+    return [monday + timedelta(days=offset) for offset in range(5)]
 
 
 def fetch_menicka(restaurant_id):
