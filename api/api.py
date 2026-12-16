@@ -10,6 +10,7 @@ logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
 OFFICE_GPS = (49.231635142558865, 16.576317775011656)
+IBM_GPS = (49.1892636, 16.6176435)  # Vlněna Office Park
 
 
 def get_restaurants():
@@ -54,4 +55,8 @@ def get_origins():
     return {"origins": [{"label": "office",
                          "name": "Office",
                          "latitude": OFFICE_GPS[0],
-                         "longitude": OFFICE_GPS[1]}]}
+                         "longitude": OFFICE_GPS[1]},
+                        {"label": "ibm",
+                         "name": "IBM Vlněna",
+                         "latitude": IBM_GPS[0],
+                         "longitude": IBM_GPS[1]}]}

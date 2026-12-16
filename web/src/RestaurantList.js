@@ -1,5 +1,8 @@
 import React, { Component } from 'react';
 import Container from '@mui/material/Container';
+import Box from '@mui/material/Box';
+import ToggleButton from '@mui/material/ToggleButton';
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 
 import { getDistance } from 'geolib';
 
@@ -25,7 +28,8 @@ class RestaurantListComponent extends Component {
       isLoading: true,
       restaurantDetailMap: {},
       todaysMenusMap: {},
-      defaultUserLocation: {}
+      originDetailMap: {},
+      selectedOrigin: "office"
     };
   }
 
@@ -60,13 +64,13 @@ class RestaurantListComponent extends Component {
         this.setState({ restaurantDetailMap: restaurantDetailMap,
                         todaysMenusMap: todaysMenusMap,
                         todaysMenusMetadata: todaysMenusMetadata,
-                        defaultUserLocation: { latitude: originDetailMap["office"].latitude, longitude: originDetailMap["office"].longitude },
+                        originDetailMap: originDetailMap,
                         isLoading: false })
       });
   }
 
   render() {
-    const { isLoading, restaurantDetailMap, todaysMenusMap, defaultUserLocation, todaysMenusMetadata } = this.state;
+    const { isLoading, restaurantDetailMap, todaysMenusMap, originDetailMap, selectedOrigin, todaysMenusMetadata } = this.state;
     if (isLoading || todaysMenusMap.length === 0) {
       return (
         <Container maxWidth="md">
@@ -74,7 +78,7 @@ class RestaurantListComponent extends Component {
         </Container>
       );
     }
-    let originLocation = defaultUserLocation
+    let originLocation = originDetailMap[selectedOrigin] || Object.values(originDetailMap)[0]
     if (this.props.userLocation !== null) {  // Real position available
       originLocation = this.props.userLocation
     }
@@ -97,6 +101,21 @@ class RestaurantListComponent extends Component {
     }
     return (
       <Container maxWidth="md">
+        {this.props.userLocation === null && Object.keys(originDetailMap).length > 1 ? (
+          <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
+            <ToggleButtonGroup
+                value={selectedOrigin}
+                exclusive
+                size="small"
+                onChange={(_, newOrigin) => { if (newOrigin !== null) { this.setState({ selectedOrigin: newOrigin }) } }}
+                aria-label="Výchozí místo"
+            >
+              {Object.entries(originDetailMap).map(([label, detail]) => (
+                <ToggleButton key={label} value={label} aria-label={detail.name}>{detail.name}</ToggleButton>
+              ))}
+            </ToggleButtonGroup>
+          </Box>
+        ) : (null)}
         {restaurantPanels}
       </Container>
     );
